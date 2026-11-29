@@ -9,15 +9,16 @@
 </head>
 <body>
   <main>
-    <header>
-      <h1>윷놀이</h1>
-      <button id="restart" class="ghost">새 게임</button>
-    </header>
-    <section id="players"></section>
-    <p id="message" aria-live="polite"></p>
+    <section id="stage" aria-hidden="true">
+      <div id="result"></div>
+    </section>
     <svg id="board" viewBox="0 0 400 400" role="group" aria-label="윷판"></svg>
+    <section id="players"></section>
+    <div class="status">
+      <p id="message" aria-live="polite"></p>
+      <button id="restart" class="ghost">새 게임</button>
+    </div>
     <section class="tray">
-      <div id="sticks" aria-hidden="true"></div>
       <div id="queue"></div>
       <div class="actions">
         <button id="newPiece" class="secondary">새 말 내기</button>
@@ -27,6 +28,7 @@
     </section>
   </main>
   <script src="js/rules.js"></script>
+  <script src="js/throw.js"></script>
   <script src="js/ui.js"></script>
 </body>
 </html>

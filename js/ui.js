@@ -19,15 +19,22 @@
   POS.a3 = mix(POS.C, POS[15], 1 / 3); POS.a4 = mix(POS.C, POS[15], 2 / 3);
   POS.b3 = mix(POS.C, POS[20], 1 / 3); POS.b4 = mix(POS.C, POS[20], 2 / 3);
 
-  let state, selected, pieceId, busy, note, sticks, timer;
+  let state, selected, pieceId, busy, note;
+  const thrower = createThrower($('stage'));
 
   function reset() {
-    clearTimeout(timer);
+    thrower.reset();
+    showResult(null);
     state = Yut.createGame();
-    selected = null; pieceId = null; busy = false; sticks = null;
+    selected = null; pieceId = null; busy = false;
     note = '홍팀부터 시작해요. 윷을 던지세요!';
-    $('sticks').classList.remove('rolling');
     render();
+  }
+
+  function showResult(info) {
+    const el = $('result');
+    el.className = info ? 'show' + (info.again ? ' big' : '') : '';
+    el.textContent = info ? info.name + (info.again ? '!' : '') : '';
   }
 
   function turnEndNote(end) {
@@ -39,20 +46,19 @@
   function onThrow() {
     if (busy || state.throwsLeft < 1 || state.winner !== null) return;
     busy = true; note = '윷을 던지는 중…'; pieceId = null;
-    $('sticks').classList.add('rolling');
+    showResult(null);
     render();
-    timer = setTimeout(() => {
-      const result = Yut.throwSticks();
-      sticks = result.sticks;
-      const info = Yut.RESULTS[result.key];
+    const result = Yut.throwSticks();
+    const info = Yut.RESULTS[result.key];
+    thrower.play(result.sticks, info.again, () => {
       const { turnEnd } = Yut.addThrow(state, result.key);
+      showResult(info);
       note = `${info.name}!` + (info.again ? ' 한 번 더 던지세요.' : '');
       if (turnEnd) note += ' ' + turnEndNote(turnEnd);
       else if (!state.throwsLeft) note += ' 움직일 말을 고르세요.';
       busy = false;
-      $('sticks').classList.remove('rolling');
       render();
-    }, 650);
+    });
   }
 
   function doMove(id) {
@@ -148,9 +154,6 @@
       b.onclick = () => { selected = i; pieceId = null; render(); };
       $('queue').appendChild(b);
     });
-
-    $('sticks').innerHTML = [0, 1, 2, 3].map(i =>
-      `<div class="stick${sticks && sticks[i] ? ' flat' : ''}${i === 0 ? ' mark' : ''}"></div>`).join('');
 
     const fresh = moves.find(m => m.id === 'new');
     $('newPiece').disabled = !fresh;

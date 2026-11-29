@@ -20,6 +20,7 @@
 
 ## 구조
 - `js/rules.js`: 게임 규칙 (추후 온라인 대전에서 재사용)
+- `js/throw.js`: 윷 던지기 연출
 - `js/ui.js`, `css/style.css`: 화면
 
 ## 배포 (GitHub Pages)

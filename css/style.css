@@ -3,22 +3,44 @@
 [hidden] { display: none !important; }
 body { margin:0; min-height:100dvh; color:var(--paper); background:radial-gradient(circle at 50% 0,#563a27,var(--ink) 70%);
   font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
-main { max-width:440px; margin:0 auto; padding:10px 14px calc(14px + env(safe-area-inset-bottom)); }
-header { display:flex; justify-content:space-between; align-items:center; }
-h1 { margin:0; font-size:22px; letter-spacing:4px; font-family:"Nanum Myeongjo","Noto Serif KR",serif; }
+main { max-width:440px; height:100dvh; min-height:560px; margin:0 auto; display:flex; flex-direction:column; gap:6px;
+  padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom)); }
 button { font:inherit; border:0; border-radius:12px; cursor:pointer; }
 button:disabled { opacity:.35; cursor:default; }
-.ghost { background:transparent; color:var(--paper); border:1px solid #f4e8cf55; padding:6px 12px; font-size:13px; }
-#players { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
-.player { background:var(--paper); color:var(--ink); border-radius:14px; padding:8px 10px; border:3px solid transparent; opacity:.7; }
-.player.active { opacity:1; border-color:var(--gold); box-shadow:0 0 14px #ffc83d88; }
-.player strong { display:block; font-size:15px; }
-.player .row { display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-top:4px; }
-.dots { display:flex; gap:4px; min-height:14px; }
-.dot { width:14px; height:14px; border-radius:50%; background:var(--team); box-shadow:inset 0 -2px 0 #0004; }
+.ghost { flex:none; background:transparent; color:var(--paper); border:1px solid #f4e8cf55; padding:5px 9px; font-size:12px; }
+
+/* 윷을 던지는 멍석 */
+#stage { position:relative; flex:0 0 clamp(150px,27dvh,230px); overflow:hidden; border-radius:18px; border:4px solid #7a4b24; perspective:700px;
+  background:radial-gradient(ellipse at 50% 55%,#0000 40%,#0007 100%),
+  repeating-linear-gradient(0deg,#0000 0 5px,#6b44232e 5px 7px), repeating-linear-gradient(90deg,#0000 0 11px,#6b44231f 11px 13px), #b98b4e; }
+#stage.shake { animation:shake .16s ease-out; }
+@keyframes shake { 30% { transform:translate(2px,3px) } 65% { transform:translate(-2px,-1px) } }
+.stick { position:absolute; left:50%; top:50%; width:0; height:0; }
+.stick .shadow, .stick .body { position:absolute; width:24px; height:86px; margin:-43px 0 0 -12px; border-radius:12px; }
+.stick .shadow { background:#000; filter:blur(3px); }
+.stick .body { transform-style:preserve-3d; }
+.face { position:absolute; inset:0; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.face.flat { transform:translateZ(2px); background:linear-gradient(90deg,#d9b779,#fbe9c0 30%,#f3dcaa 75%,#c9a262); border:1px solid #8a5a30; }
+.face.round { transform:rotateY(180deg) translateZ(2px); background:linear-gradient(90deg,#3d2010,#8a5028 35%,#c08049 50%,#7a4522 68%,#35190b); }
+.face.flat::after { content:"✕\A✕\A✕"; white-space:pre; position:absolute; inset:0; display:grid; place-content:center; text-align:center; color:#6d4020; font-size:13px; line-height:1.7; }
+.stick.mark .face.flat::after { content:"●"; color:var(--red); font-size:18px; }
+#result { position:absolute; inset:0; z-index:500; display:flex; align-items:flex-start; justify-content:center; padding-top:2px; pointer-events:none;
+  font:900 44px "Nanum Myeongjo","Noto Serif KR",serif; color:#fff; -webkit-text-stroke:6px var(--ink); paint-order:stroke fill; opacity:0; }
+#result.show { opacity:1; animation:pop .4s cubic-bezier(.2,1.8,.4,1); }
+#result.big { color:var(--gold); font-size:58px; }
+@keyframes pop { from { opacity:0; transform:scale(2.2) } }
+
+#board { display:block; flex:1 1 0; min-height:0; width:100%; touch-action:manipulation; }
+#players { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.player { background:var(--paper); color:var(--ink); border-radius:12px; padding:5px 9px; border:3px solid transparent; opacity:.7; }
+.player.active { opacity:1; border-color:var(--gold); box-shadow:0 0 12px #ffc83d88; }
+.player strong { display:block; font-size:13px; }
+.player .row { display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-top:2px; }
+.dots { display:flex; gap:3px; min-height:12px; }
+.dot { width:12px; height:12px; border-radius:50%; background:var(--team); box-shadow:inset 0 -2px 0 #0004; }
 .t0 { --team:var(--red); } .t1 { --team:var(--blue); }
-#message { text-align:center; margin:8px 0; min-height:2.8em; font-size:14px; line-height:1.4; display:flex; align-items:center; justify-content:center; }
-#board { display:block; width:100%; max-height:52dvh; margin:0 auto; touch-action:manipulation; }
+.status { display:flex; align-items:center; gap:8px; }
+#message { flex:1; margin:0; height:2.7em; overflow:hidden; font-size:13px; line-height:1.35; display:flex; align-items:center; }
 .station { fill:#fff6df; stroke:#6b4423; stroke-width:2.5; }
 .station.big { stroke-width:3.5; }
 .station-in { fill:none; stroke:#6b4423; stroke-width:1.5; }
@@ -31,17 +53,8 @@ button:disabled { opacity:.35; cursor:default; }
 .piece.selected .halo { stroke:#fff200; stroke-width:6; }
 .target { cursor:pointer; fill:#ffc83d66; stroke:#d77f00; stroke-width:4; stroke-dasharray:7 4; }
 @keyframes pulse { from { opacity:.25 } to { opacity:1 } }
-.tray { margin-top:8px; }
-#sticks { display:flex; justify-content:center; gap:14px; height:74px; align-items:center; }
-.stick { width:20px; height:70px; border-radius:11px; box-shadow:2px 3px 5px #0008; background:linear-gradient(90deg,#6d4020,#a96c39 45%,#6d4020); position:relative; }
-.stick.flat { background:#f1d9a8; }
-.stick.flat::after { content:"✕\A✕\A✕"; white-space:pre; position:absolute; inset:0; display:grid; place-content:center; text-align:center; color:#6d4020; font-size:12px; line-height:1.5; }
-.stick.flat.mark::after { content:"●"; color:var(--red); font-size:15px; }
-.rolling .stick { animation:roll .18s linear infinite; }
-.rolling .stick:nth-child(even) { animation-direction:reverse; }
-@keyframes roll { 50% { transform:translateY(-12px) rotate(25deg) scaleX(.5) } }
-#queue { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; min-height:38px; margin:6px 0; }
-.chip { background:#f4e8cf22; color:var(--paper); border:2px solid #f4e8cf66; padding:5px 14px; font-weight:700; }
+#queue { display:flex; justify-content:safe center; gap:8px; height:36px; overflow-x:auto; margin-bottom:6px; }
+.chip { flex:none; background:#f4e8cf22; color:var(--paper); border:2px solid #f4e8cf66; padding:3px 14px; font-weight:700; }
 .chip.selected { background:var(--gold); border-color:var(--gold); color:var(--ink); }
 .actions { display:flex; gap:10px; }
 .actions button { padding:14px; font-weight:800; font-size:16px; }
