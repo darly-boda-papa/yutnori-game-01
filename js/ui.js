@@ -34,11 +34,13 @@
     }
   }
   const thrower = createThrower($('stage'));
+  const party = createCelebration($('celebrate'));
 
   function reset() {
     thrower.reset();
     showResult(null);
     notify(null);
+    party.clear();
     again = false;
     state = Yut.createGame();
     selected = null; pieceId = null; busy = false;
@@ -63,6 +65,7 @@
     busy = true; note = '윷을 던지는 중…'; pieceId = null;
     showResult(null);
     notify(null);
+    party.clear();
     again = false;
     render();
     const result = Yut.throwSticks();
@@ -83,6 +86,7 @@
   }
 
   function doMove(id) {
+    const mover = state.turn; // 이동 후에는 차례가 바뀔 수 있다
     const e = Yut.move(state, selected, id);
     selected = null; pieceId = null;
     const parts = [];
@@ -92,7 +96,8 @@
     if (e.turnEnd) parts.push(turnEndNote(e.turnEnd));
     if (state.winner !== null) parts.push(`🎉 ${NAMES[state.winner]} 승리!`);
     again = e.bonus;
-    if (state.winner !== null) notify(`🎉 ${NAMES[state.winner]} 승리!`, '새 게임으로 다시 할 수 있어요');
+    if (state.winner !== null) { notify(null); party.win(mover, NAMES[mover]); }
+    else if (e.finished) { notify(null); party.finish(mover, NAMES[mover], e.finished, state.teams[mover].finished); }
     else if (e.captured) notify('잡았다!', e.bonus ? '윷을 한 번 더 던지세요'
       : state.throwsLeft ? '남은 윷을 던지세요' : '윷·모로 잡으면 추가 던지기는 겹치지 않아요');
     note = parts.join(' ') || (state.throwsLeft ? '윷을 던지세요.' : '이어서 말을 움직이세요.');
@@ -269,5 +274,7 @@
     button.textContent = confirmed ? '새 게임' : '한 번 더 누르면 초기화';
     if (confirmed) reset();
   };
+  $('again').onclick = reset;
+  $('closeCheer').onclick = () => party.clear();
   reset();
 })();
