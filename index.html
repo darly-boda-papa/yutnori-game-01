@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1d14">
+  <title>윷놀이</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>윷놀이</h1>
+      <button id="restart" class="ghost">새 게임</button>
+    </header>
+    <section id="players"></section>
+    <p id="message" aria-live="polite"></p>
+    <svg id="board" viewBox="0 0 400 400" role="group" aria-label="윷판"></svg>
+    <section class="tray">
+      <div id="sticks" aria-hidden="true"></div>
+      <div id="queue"></div>
+      <div class="actions">
+        <button id="newPiece" class="secondary">새 말 내기</button>
+        <button id="finish" class="secondary" hidden>완주하기</button>
+        <button id="throw" class="primary">윷 던지기</button>
+      </div>
+    </section>
+  </main>
+  <script src="js/rules.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

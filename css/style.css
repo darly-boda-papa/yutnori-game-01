@@ -1,0 +1,50 @@
+:root { --ink:#2b1d14; --paper:#f4e8cf; --wood:#c89455; --red:#c8372d; --blue:#1f5f99; --gold:#ffc83d; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body { margin:0; min-height:100dvh; color:var(--paper); background:radial-gradient(circle at 50% 0,#563a27,var(--ink) 70%);
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+main { max-width:440px; margin:0 auto; padding:10px 14px calc(14px + env(safe-area-inset-bottom)); }
+header { display:flex; justify-content:space-between; align-items:center; }
+h1 { margin:0; font-size:22px; letter-spacing:4px; font-family:"Nanum Myeongjo","Noto Serif KR",serif; }
+button { font:inherit; border:0; border-radius:12px; cursor:pointer; }
+button:disabled { opacity:.35; cursor:default; }
+.ghost { background:transparent; color:var(--paper); border:1px solid #f4e8cf55; padding:6px 12px; font-size:13px; }
+#players { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+.player { background:var(--paper); color:var(--ink); border-radius:14px; padding:8px 10px; border:3px solid transparent; opacity:.7; }
+.player.active { opacity:1; border-color:var(--gold); box-shadow:0 0 14px #ffc83d88; }
+.player strong { display:block; font-size:15px; }
+.player .row { display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-top:4px; }
+.dots { display:flex; gap:4px; min-height:14px; }
+.dot { width:14px; height:14px; border-radius:50%; background:var(--team); box-shadow:inset 0 -2px 0 #0004; }
+.t0 { --team:var(--red); } .t1 { --team:var(--blue); }
+#message { text-align:center; margin:8px 0; min-height:2.8em; font-size:14px; line-height:1.4; display:flex; align-items:center; justify-content:center; }
+#board { display:block; width:100%; max-height:52dvh; margin:0 auto; touch-action:manipulation; }
+.station { fill:#fff6df; stroke:#6b4423; stroke-width:2.5; }
+.station.big { stroke-width:3.5; }
+.station-in { fill:none; stroke:#6b4423; stroke-width:1.5; }
+.piece { cursor:pointer; }
+.piece .body { stroke:#fff; stroke-width:3; fill:var(--team); }
+.piece text { fill:#fff; font-size:15px; font-weight:800; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+.piece .halo { fill:none; stroke:var(--gold); stroke-width:4; }
+.piece.movable .halo { animation:pulse 1s infinite alternate; }
+.piece:not(.movable):not(.selected) .halo { display:none; }
+.piece.selected .halo { stroke:#fff200; stroke-width:6; }
+.target { cursor:pointer; fill:#ffc83d66; stroke:#d77f00; stroke-width:4; stroke-dasharray:7 4; }
+@keyframes pulse { from { opacity:.25 } to { opacity:1 } }
+.tray { margin-top:8px; }
+#sticks { display:flex; justify-content:center; gap:14px; height:74px; align-items:center; }
+.stick { width:20px; height:70px; border-radius:11px; box-shadow:2px 3px 5px #0008; background:linear-gradient(90deg,#6d4020,#a96c39 45%,#6d4020); position:relative; }
+.stick.flat { background:#f1d9a8; }
+.stick.flat::after { content:"✕\A✕\A✕"; white-space:pre; position:absolute; inset:0; display:grid; place-content:center; text-align:center; color:#6d4020; font-size:12px; line-height:1.5; }
+.stick.flat.mark::after { content:"●"; color:var(--red); font-size:15px; }
+.rolling .stick { animation:roll .18s linear infinite; }
+.rolling .stick:nth-child(even) { animation-direction:reverse; }
+@keyframes roll { 50% { transform:translateY(-12px) rotate(25deg) scaleX(.5) } }
+#queue { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; min-height:38px; margin:6px 0; }
+.chip { background:#f4e8cf22; color:var(--paper); border:2px solid #f4e8cf66; padding:5px 14px; font-weight:700; }
+.chip.selected { background:var(--gold); border-color:var(--gold); color:var(--ink); }
+.actions { display:flex; gap:10px; }
+.actions button { padding:14px; font-weight:800; font-size:16px; }
+.primary { flex:1.4; background:var(--gold); color:var(--ink); }
+.secondary { flex:1; background:var(--paper); color:var(--ink); }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation:none !important; } }
