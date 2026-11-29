@@ -6,11 +6,26 @@
   const clamp = t => Math.min(1, Math.max(0, t));
   const smooth = t => t * t * (3 - 2 * t);
 
+  // 평평한 면 1장 + 둥근 등(좁은 면 여러 장) + 양 끝 반원 마개
+  function halfCylinder() {
+    const R = 15, N = 12, DEPTH = 7, half = Math.PI / (2 * N);
+    const width = 2 * R * Math.sin(half) + 0.9;
+    let html = `<div class="face flat" style="transform:translateZ(${DEPTH}px)"></div>`;
+    for (let k = 0; k < N; k++) {
+      const angle = -90 + (k + 0.5) * 180 / N;
+      const light = Math.round(14 + 43 * Math.pow(Math.cos(angle * Math.PI / 180), 3) + (k < N / 2 ? 3 : -2));
+      html += `<div class="strip" style="width:${width}px;margin-left:${-width / 2}px;background-color:hsl(25 55% ${light}%);` +
+        `transform:translateZ(${DEPTH}px) rotateY(${180 + angle}deg) translateZ(${R * Math.cos(half)}px)"></div>`;
+    }
+    for (const end of ['top', 'bottom']) html += `<div class="cap ${end}"></div>`;
+    return html;
+  }
+
   function createThrower(stage) {
     const els = [0, 1, 2, 3].map(i => {
       const el = document.createElement('div');
       el.className = 'stick' + (i === 0 ? ' mark' : '');
-      el.innerHTML = '<div class="shadow"></div><div class="body"><div class="face flat"></div><div class="face round"></div></div>';
+      el.innerHTML = `<div class="shadow"></div><div class="body">${halfCylinder()}</div>`;
       stage.appendChild(el);
       return el;
     });
@@ -21,16 +36,17 @@
     function draw(i, p) {
       const [shadow, body] = els[i].children;
       const base = `translate(${p.x}px, ${p.y}px)`;
+      const size = 1 + p.h / 440;
       shadow.style.transform = `${base} translate(${4 + p.h * 0.12}px, ${6 + p.h * 0.08}px) rotate(${p.spin}deg) scale(${1 - p.h / 420})`;
       shadow.style.opacity = 0.5 - p.h / 400;
-      body.style.transform = `${base} translateY(${-p.h}px) scale(${1 + p.h / 330}) rotate(${p.spin}deg) rotateX(${p.tilt}deg) rotateY(${p.roll}deg)`;
+      body.style.transform = `${base} translateY(${-p.h}px) scale3d(${size}, ${size}, ${size}) rotate(${p.spin}deg) rotateX(${p.tilt - 14}deg) rotateY(${p.roll}deg)`;
       els[i].style.zIndex = Math.round(p.h) + 1;
     }
 
     function reset() {
       cancelAnimationFrame(frame);
       stage.classList.remove('shake');
-      poses = [0, 1, 2, 3].map(i => ({ x: (i - 1.5) * 46, y: 8, h: 0, roll: 180, spin: rand(-5, 5), tilt: 0 }));
+      poses = [0, 1, 2, 3].map(i => ({ x: (i - 1.5) * 46, y: 8, h: 0, roll: 166, spin: rand(-5, 5), tilt: 0 }));
       poses.forEach((p, i) => draw(i, p));
     }
 
@@ -48,7 +64,7 @@
       const lanes = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
       const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5); // 착지 순서
       const gather = reduced ? 0 : 230;
-      const apex = Math.max(40, stage.clientHeight * 0.4);
+      const apex = Math.max(40, stage.clientHeight * 0.3);
 
       const plans = [0, 1, 2, 3].map(i => {
         const rank = order.indexOf(i);
@@ -60,7 +76,8 @@
           spin: rand(-30, 30), tilt: 0,
         };
         const turns = sign() * Math.floor(rand(3, 7)) * 360;
-        rest.roll = turns + (sticks[i] ? 0 : 180); // 평평한 면 0도, 둥근 면 180도
+        rest.lean = rand(8, 17) * sign(); // 살짝 기울여 반원통 옆면이 보이게
+        rest.roll = turns + (sticks[i] ? 0 : 180) + rest.lean; // 평평한 면 0도, 둥근 면 180도
         const flight = reduced ? 1 : 680 + rank * 130 + rand(0, 70) + (last && slow ? 750 : 0);
         return {
           start, hold, rest, flight, last, landed: false,
@@ -115,7 +132,7 @@
         });
         if (time < total) frame = requestAnimationFrame(step);
         else {
-          plans.forEach((plan, i) => { poses[i] = Object.assign({}, plan.rest, { roll: sticks[i] ? 0 : 180 }); draw(i, poses[i]); });
+          plans.forEach((plan, i) => { poses[i] = Object.assign({}, plan.rest, { roll: (sticks[i] ? 0 : 180) + plan.rest.lean }); draw(i, poses[i]); });
           done();
         }
       }

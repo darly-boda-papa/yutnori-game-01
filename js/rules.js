@@ -34,21 +34,23 @@
     if (steps < 0) {
       if (!group) return null;
       const trail = group.trail.slice();
-      if (group.node === 1) return { node: 20, trail: [] };
+      if (group.node === 1) return { node: 20, trail: [], path: [20] };
       const back = trail.length ? trail.pop() : 19; // 20에서 기록이 없으면 19로
-      return { node: back, trail };
+      return { node: back, trail, path: [back] };
     }
     let node = group ? group.node : 0;
     let trail = group ? group.trail.slice() : [];
     let prev = null;
+    const path = [];
     for (let i = 0; i < steps; i++) {
       const to = node === 0 ? 1 : nextNode(node, prev, i === 0);
-      if (to === 'END') return { node: 'END', trail: [] };
+      if (to === 'END') return { node: 'END', trail: [], path };
       if (node !== 0) trail.push(node);
       prev = node;
       node = to;
+      path.push(node);
     }
-    return { node, trail };
+    return { node, trail, path };
   }
 
   function createGame() {

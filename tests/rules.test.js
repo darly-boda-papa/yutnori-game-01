@@ -69,3 +69,9 @@ test('무작위 대국: 말 수 보존, 항상 승부가 남', () => {
     }
   }
 });
+test('이동 경로를 칸 순서대로 반환', () => {
+  assert.deepEqual(Y.destination(null, 'geol').path, [1, 2, 3]);
+  assert.deepEqual(Y.destination(at(5), 'geol').path, ['a1', 'a2', 'C']);
+  assert.deepEqual(Y.destination(at(19), 'geol').path, [20]);
+  assert.deepEqual(Y.destination(at(1), 'backdo').path, [20]);
+});

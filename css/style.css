@@ -3,27 +3,33 @@
 [hidden] { display: none !important; }
 body { margin:0; min-height:100dvh; color:var(--paper); background:radial-gradient(circle at 50% 0,#563a27,var(--ink) 70%);
   font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
-main { max-width:440px; height:100dvh; min-height:560px; margin:0 auto; display:flex; flex-direction:column; gap:6px;
+main { position:relative; max-width:440px; height:100dvh; min-height:560px; margin:0 auto; display:flex; flex-direction:column; gap:6px;
   padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom)); }
 button { font:inherit; border:0; border-radius:12px; cursor:pointer; }
 button:disabled { opacity:.35; cursor:default; }
 .ghost { flex:none; background:transparent; color:var(--paper); border:1px solid #f4e8cf55; padding:5px 9px; font-size:12px; }
 
-/* 윷을 던지는 멍석 */
-#stage { position:relative; flex:0 0 clamp(150px,27dvh,230px); overflow:hidden; border-radius:18px; border:4px solid #7a4b24; perspective:700px;
-  background:radial-gradient(ellipse at 50% 55%,#0000 40%,#0007 100%),
-  repeating-linear-gradient(0deg,#0000 0 5px,#6b44232e 5px 7px), repeating-linear-gradient(90deg,#0000 0 11px,#6b44231f 11px 13px), #b98b4e; }
+/* 윷을 던지는 천 방석 */
+#stage { position:relative; flex:0 0 clamp(150px,27dvh,230px); overflow:hidden; border-radius:30px; border:3px solid #4d1721;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 42%,#a84a55 0,#8c3341 48%,#611e2b 82%,#46131e 100%);
+  box-shadow:inset 0 0 22px 6px #2a070e99, inset 0 4px 5px #ffd9c833, 0 5px 10px #0007; }
+#stage::before { content:""; position:absolute; inset:9px; border-radius:21px; border:2px dashed #f2d39a99; box-shadow:0 0 9px #2a070e88; }
 #stage.shake { animation:shake .16s ease-out; }
-@keyframes shake { 30% { transform:translate(2px,3px) } 65% { transform:translate(-2px,-1px) } }
+@keyframes shake { 30% { transform:translate(1px,2px) } 65% { transform:translate(-1px,-1px) } }
 .stick { position:absolute; left:50%; top:50%; width:0; height:0; }
-.stick .shadow, .stick .body { position:absolute; width:24px; height:86px; margin:-43px 0 0 -12px; border-radius:12px; }
-.stick .shadow { background:#000; filter:blur(3px); }
-.stick .body { transform-style:preserve-3d; }
-.face { position:absolute; inset:0; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
-.face.flat { transform:translateZ(2px); background:linear-gradient(90deg,#d9b779,#fbe9c0 30%,#f3dcaa 75%,#c9a262); border:1px solid #8a5a30; }
-.face.round { transform:rotateY(180deg) translateZ(2px); background:linear-gradient(90deg,#3d2010,#8a5028 35%,#c08049 50%,#7a4522 68%,#35190b); }
-.face.flat::after { content:"✕\A✕\A✕"; white-space:pre; position:absolute; inset:0; display:grid; place-content:center; text-align:center; color:#6d4020; font-size:13px; line-height:1.7; }
-.stick.mark .face.flat::after { content:"●"; color:var(--red); font-size:18px; }
+.stick .shadow, .stick .body { position:absolute; width:30px; height:88px; margin:-44px 0 0 -15px; }
+.stick .shadow { background:#1c0207; border-radius:15px; filter:blur(4px); }
+.stick .body, .stick .body * { transform-style:preserve-3d; }
+.face, .strip, .cap { position:absolute; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.face.flat { inset:0; border-radius:4px; border:1px solid #8a5a30; background:linear-gradient(90deg,#c89c5c,#f8e7bd 22%,#f3dcaa 78%,#bd9154); }
+.strip { left:50%; top:0; height:100%; background-image:linear-gradient(#0006,#0000 7%,#0000 93%,#0008); }
+.cap { left:0; width:30px; height:15px; backface-visibility:visible; -webkit-backface-visibility:visible;
+  background:radial-gradient(ellipse at 50% 0,#e8c48a,#a8713d); }
+/* 반원 단면: 평평한 면(z=7px)에서 뒤쪽으로 15px */
+.cap.top { top:0; transform-origin:50% 0; transform:translateZ(7px) rotateX(-90deg); border-radius:0 0 15px 15px; }
+.cap.bottom { top:100%; transform-origin:50% 0; transform:translateZ(7px) rotateX(-90deg); border-radius:0 0 15px 15px; }
+.face.flat::after { content:"✕\A✕\A✕"; white-space:pre; position:absolute; inset:0; display:grid; place-content:center; text-align:center; color:#6d4020; font-size:14px; line-height:1.7; }
+.stick.mark .face.flat::after { content:"●"; color:var(--red); font-size:19px; }
 #result { position:absolute; inset:0; z-index:500; display:flex; align-items:flex-start; justify-content:center; padding-top:2px; pointer-events:none;
   font:900 44px "Nanum Myeongjo","Noto Serif KR",serif; color:#fff; -webkit-text-stroke:6px var(--ink); paint-order:stroke fill; opacity:0; }
 #result.show { opacity:1; animation:pop .4s cubic-bezier(.2,1.8,.4,1); }
@@ -51,7 +57,12 @@ button:disabled { opacity:.35; cursor:default; }
 .piece.movable .halo { animation:pulse 1s infinite alternate; }
 .piece:not(.movable):not(.selected) .halo { display:none; }
 .piece.selected .halo { stroke:#fff200; stroke-width:6; }
-.target { cursor:pointer; fill:#ffc83d66; stroke:#d77f00; stroke-width:4; stroke-dasharray:7 4; }
+.route { fill:none; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.route.flow { stroke-dasharray:2 11; animation:flow .7s linear infinite; }
+@keyframes flow { to { stroke-dashoffset:-13 } }
+.dim { opacity:.2; }
+.target, .tag { cursor:pointer; }
+.tag.dim, .target.dim { opacity:.35; }
 @keyframes pulse { from { opacity:.25 } to { opacity:1 } }
 #queue { display:flex; justify-content:safe center; gap:8px; height:36px; overflow-x:auto; margin-bottom:6px; }
 .chip { flex:none; background:#f4e8cf22; color:var(--paper); border:2px solid #f4e8cf66; padding:3px 14px; font-weight:700; }
@@ -60,4 +71,12 @@ button:disabled { opacity:.35; cursor:default; }
 .actions button { padding:14px; font-weight:800; font-size:16px; }
 .primary { flex:1.4; background:var(--gold); color:var(--ink); }
 .secondary { flex:1; background:var(--paper); color:var(--ink); }
+#notice { position:absolute; left:50%; top:52%; z-index:900; width:min(86%,340px); padding:16px 12px; text-align:center; pointer-events:none;
+  background:#2b1d14f2; border:3px solid var(--gold); border-radius:18px; box-shadow:0 10px 30px #000a; opacity:0; visibility:hidden; transform:translate(-50%,-50%) scale(.7);
+  transition:opacity .2s, transform .25s cubic-bezier(.2,1.8,.4,1), visibility .2s; }
+#notice.show { opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); }
+#notice strong { display:block; font-size:26px; color:var(--gold); }
+#notice span { display:block; margin-top:4px; font-size:15px; font-weight:700; }
+.primary.again:not(:disabled) { animation:call .6s ease-in-out infinite alternate; }
+@keyframes call { to { transform:scale(1.04); box-shadow:0 0 18px 4px #ffc83dcc } }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation:none !important; } }
